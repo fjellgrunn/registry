@@ -187,22 +187,20 @@ export const createRegistry = (type: string, registryHub?: RegistryHub): Registr
         // Check for duplicate scopes before adding
         const newScopes = options?.scopes || [];
         const existing = currentLevel[keyType].instances;
-        if (newScopes.length > 0) {
-          for (const existingEntry of existing) {
-            const existingScopes = existingEntry.scopes || [];
-            if (existingScopes.length === newScopes.length &&
-                newScopes.every(s => existingScopes.includes(s))) {
-              logger.warning('Duplicate scope registration detected — earlier entry will be shadowed', {
-                component: 'registry',
-                operation: 'registerInternal',
-                type,
-                kta,
-                scopes: newScopes,
-                suggestion: 'Ensure each scope combination is unique per key path to avoid silent shadowing'
-              });
-              break;
-            }
-          }
+        const duplicate = newScopes.length > 0 && existing.some((entry) => {
+          const existingScopes = entry.scopes || [];
+          return existingScopes.length === newScopes.length &&
+            newScopes.every(s => existingScopes.includes(s));
+        });
+        if (duplicate) {
+          logger.warning('Duplicate scope registration detected — earlier entry will be shadowed', {
+            component: 'registry',
+            operation: 'registerInternal',
+            type,
+            kta,
+            scopes: newScopes,
+            suggestion: 'Ensure each scope combination is unique per key path to avoid silent shadowing'
+          });
         }
         // Add instance to the leaf node
         currentLevel[keyType].instances.push({
