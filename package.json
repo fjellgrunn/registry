@@ -1,7 +1,7 @@
 {
   "name": "@fjell/registry",
   "description": "Dependency injection and service location system for the Fjell ecosystem",
-  "version": "4.4.88",
+  "version": "4.4.89",
   "keywords": [
     "registry",
     "dependency-injection",
@@ -39,9 +39,9 @@
     "docs:test": "cd docs && npm run test"
   },
   "dependencies": {
-    "@fjell/core": "^4.4.80",
-    "@fjell/logging": "^4.4.73",
-    "@fjell/types": "^4.4.10"
+    "@fjell/core": "^4.4.82",
+    "@fjell/logging": "^4.4.75",
+    "@fjell/types": "^4.4.11"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.5",
@@ -52,13 +52,13 @@
     "@types/node": "^24.13.3",
     "@typescript-eslint/eslint-plugin": "^8.63.0",
     "@typescript-eslint/parser": "^8.63.0",
-    "@vitest/coverage-v8": "4.1.10",
+    "@vitest/coverage-v8": "4.1.12",
     "concurrently": "^9.2.3",
     "esbuild": "0.28.1",
     "eslint": "^9.39.4",
     "jsdom": "^27.4.0",
     "typescript": "^5.9.3",
-    "vitest": "4.1.10"
+    "vitest": "4.1.12"
   },
   "repository": {
     "type": "git",
