@@ -1,25 +1,125 @@
-# This workflow will run tests using node and then publish a package to npm when a release is created
+# Publish only after a GitHub release is published, including a published prerelease.
 # Uses npm Trusted Publishing (OIDC). Requires Node 24+ (npm >= 11.5.1).
 
 name: Node.js Package
 
 on:
   release:
-    types: [created]
+    types: [published]
 
 permissions:
-  contents: write
-  packages: write
-  id-token: write
+  contents: read
 
 jobs:
 
-  publish-npm:
+  prepare:
     runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.channel.outputs.tag }}
+      digest: ${{ steps.channel.outputs.digest }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
-          node-version: 24
-      - run: npm ci
-      - run: npm publish --access public
+          node-version: 24.24.0
+      - name: Verify release tag and choose channel
+        id: channel
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          PRERELEASE: ${{ github.event.release.prerelease }}
+        shell: bash
+        run: |
+          version=$(node -p 'require("./package.json").version')
+          [[ "$RELEASE_TAG" == "v$version" && "$GITHUB_REF" == "refs/tags/$RELEASE_TAG" ]]
+          if [[ "$PRERELEASE" == true && "$version" =~ ^5\.0\.0-rc\.[0-9]+$ ]]; then
+            expected=$(node -p 'require("./.github/rc-artifact.json")[require("./package.json").version] || ""')
+            [[ "$expected" =~ ^[a-f0-9]{128}$ ]]
+            printf 'tag=rc\n' >> "$GITHUB_OUTPUT"
+            printf 'digest=%s\n' "$expected" >> "$GITHUB_OUTPUT"
+          elif [[ "$PRERELEASE" == false && "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            printf 'tag=latest\n' >> "$GITHUB_OUTPUT"
+          else
+            printf '%s\n' 'Release metadata and package version do not agree' >&2
+            exit 1
+          fi
+      - run: npm install --global npm@11.21.3 --ignore-scripts
+        if: steps.channel.outputs.tag == 'rc'
+      - run: npm ci --ignore-scripts
+        if: steps.channel.outputs.tag == 'rc'
+      - name: Build reviewed prerelease archive without publishing credentials
+        if: steps.channel.outputs.tag == 'rc'
+        env:
+          EXPECTED_SHA512: ${{ steps.channel.outputs.digest }}
+        shell: bash
+        run: |
+          # Match the reviewed build's generated-file modes in the tar header.
+          umask 077
+          npm run clean
+          npm run build
+          npm test
+          destination="$RUNNER_TEMP/reviewed-rc"
+          mkdir "$destination"
+          npm pack --ignore-scripts --pack-destination "$destination"
+          set -- "$destination"/*.tgz
+          [[ $# == 1 && -f "$1" ]]
+          printf '%s  %s\n' "$EXPECTED_SHA512" "$1" | sha512sum --check --strict
+      - uses: actions/upload-artifact@v4
+        if: steps.channel.outputs.tag == 'rc'
+        with:
+          name: reviewed-rc
+          path: ${{ runner.temp }}/reviewed-rc/*.tgz
+          if-no-files-found: error
+          retention-days: 7
+
+  publish-rc:
+    needs: prepare
+    if: needs.prepare.outputs.tag == 'rc'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.24.0
+      - run: npm install --global npm@11.21.3 --ignore-scripts
+      - uses: actions/download-artifact@v4
+        with:
+          name: reviewed-rc
+          path: ${{ runner.temp }}/reviewed-rc
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Publish the exact reviewed tarball to rc
+        env:
+          EXPECTED_SHA512: ${{ needs.prepare.outputs.digest }}
+        shell: bash
+        working-directory: ${{ runner.temp }}
+        run: |
+          pin=$(node -p 'require(process.argv[1]+"/.github/rc-artifact.json")[require(process.argv[1]+"/package.json").version] || ""' "$GITHUB_WORKSPACE")
+          [[ "$pin" == "$EXPECTED_SHA512" ]]
+          set -- "$RUNNER_TEMP/reviewed-rc"/*.tgz
+          [[ $# == 1 && -f "$1" && "$EXPECTED_SHA512" =~ ^[a-f0-9]{128}$ ]]
+          printf '%s  %s\n' "$EXPECTED_SHA512" "$1" | sha512sum --check --strict
+          npm publish "$1" --ignore-scripts --registry=https://registry.npmjs.org --access public --tag rc
+
+  publish-stable:
+    needs: prepare
+    if: needs.prepare.outputs.tag == 'latest'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.24.0
+      - run: npm install --global npm@11.21.3 --ignore-scripts
+      - run: npm ci --ignore-scripts
+      - name: Publish stable release
+        run: npm publish --access public --tag latest
