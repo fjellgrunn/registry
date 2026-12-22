@@ -1,7 +1,7 @@
 /* eslint-disable no-undefined */
 /* eslint-disable indent */
-import LibLogger from "./logger";
-import { Registry } from "./Registry";
+import LibLogger from "./logger.js";
+import { Registry } from "./Registry.js";
 import { Coordinate } from "@fjell/types";
 
 const logger = LibLogger.get("Instance");

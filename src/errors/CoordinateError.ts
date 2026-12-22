@@ -1,4 +1,4 @@
-import { RegistryError } from './RegistryError';
+import { RegistryError } from './RegistryError.js';
 
 /**
  * Base class for coordinate-related errors
