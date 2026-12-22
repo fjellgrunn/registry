@@ -1,16 +1,16 @@
 
-import LibLogger from './logger';
-import { CoordinateWithRegistry, Registry, RegistryFactory, RegistryHub } from './types';
-import { Instance } from './Instance';
-import { ClientIdentifier } from './RegistryStats';
+import LibLogger from './logger.js';
+import { CoordinateWithRegistry, Registry, RegistryFactory, RegistryHub } from './types.js';
+import { Instance } from './Instance.js';
+import { ClientIdentifier } from './RegistryStats.js';
 import {
   DuplicateRegistryTypeError,
   RegistryTypeNotFoundError,
-} from './errors/RegistryHubError';
+} from './errors/RegistryHubError.js';
 import { AllItemTypeArrays } from '@fjell/types';
 
 // Re-export types for backward compatibility
-export type { RegistryHub } from './types';
+export type { RegistryHub } from './types.js';
 
 const logger = LibLogger.get("RegistryHub");
 

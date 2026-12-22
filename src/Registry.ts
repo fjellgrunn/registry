@@ -1,6 +1,6 @@
 /* eslint-disable indent */
-import LibLogger from './logger';
-import { Instance, isInstance } from './Instance';
+import LibLogger from './logger.js';
+import { Instance, isInstance } from './Instance.js';
 import { AllItemTypeArrays, Coordinate } from "@fjell/types";
 import { createCoordinate } from "@fjell/core";
 import {
@@ -9,12 +9,12 @@ import {
   Registry,
   RegistryHub,
   ScopedInstance
-} from './types';
-import { ClientIdentifier, RegistryStatistics, RegistryStats, ServiceClient } from './RegistryStats';
-import { InvalidKTAError } from './errors/CoordinateError';
+} from './types.js';
+import { ClientIdentifier, RegistryStatistics, RegistryStats, ServiceClient } from './RegistryStats.js';
+import { InvalidKTAError } from './errors/CoordinateError.js';
 
 // Re-export types for backward compatibility
-export type { Registry, RegistryHub, InstanceFactory, RegistryFactory } from './types';
+export type { Registry, RegistryHub, InstanceFactory, RegistryFactory } from './types.js';
 
 const logger = LibLogger.get("Registry");
 

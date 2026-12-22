@@ -1,5 +1,5 @@
-import { Instance } from './Instance';
-import { ClientIdentifier, RegistryStatistics } from './RegistryStats';
+import { Instance } from './Instance.js';
+import { ClientIdentifier, RegistryStatistics } from './RegistryStats.js';
 import { Coordinate } from "@fjell/types";
 import { AllItemTypeArrays } from '@fjell/types';
 
