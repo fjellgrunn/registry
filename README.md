@@ -6,6 +6,18 @@
 
 > Choose a library at runtime. Request the same role in two scopes and verify that each resolves to its own implementation.
 
+## Can a second reader silently take over?
+
+**[@fjell/registry@5.0.2](https://github.com/fjellgrunn/registry/tree/fac09df7c3d6397c2e3c8b497de1e243bb613523) · Node.js 22 + 24**
+
+A second registration failed. The original registry still serves this hub.
+
+[Run the example](guide/usage.md) · [View source](https://github.com/fjellgrunn/example-node/blob/a67a9797ed28874a4d0cb6c7c2512ea2673ae076/examples/registry.mts) · [Agent playbook](guide/playbooks.md) · [When to use it](guide/index.md)
+
+This covers registry names. Test coordinate lookup and authorization separately when composing a service.
+
+> The project notes below span earlier releases. Use the pinned example for a clean install.
+
 A comprehensive dependency injection and service location system for the Fjell ecosystem. The Registry provides a centralized way to register, scope, and retrieve service instances based on type hierarchies and contextual scopes.
 
 ## Core Concepts
