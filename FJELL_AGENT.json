@@ -1,0 +1,63 @@
+{
+  "format": "fjell.agent/1",
+  "id": "registry",
+  "title": "Reader registry",
+  "role": "registry",
+  "language": "typescript",
+  "distribution": {
+    "name": "@fjell/registry",
+    "channel": "npm",
+    "version": "5.0.3",
+    "entry": "AGENTS.md"
+  },
+  "decision": {
+    "when": "When more than one kind of record has a reader, make the choice explicit and test that it cannot silently drift.",
+    "skip": "A single injected reader used in one code path needs no dynamic dispatch.",
+    "boundary": "A registry selects an implementation. It has no basis for granting account access or deciding the caller's identity."
+  },
+  "integration": {
+    "surface": [
+      "createRegistryHub",
+      "createRegistry",
+      "DuplicateRegistryTypeError"
+    ],
+    "approach": "Construct a fresh hub inside the application composition root. Exercise duplicate registration in that hub and check that the original selection survives. Keep test registries out of process-global state.",
+    "discovery": "Look in the exact installed package directory selected by the consumer's lockfile. Multiple copies can coexist."
+  },
+  "exercise": {
+    "task": "Wire two readers to distinct coordinates in a fresh registry. Ask for an entry under the supported parent and trace which reader answers.",
+    "accept": "The selected reader handles the valid coordinate once. The unrelated reader receives no calls.",
+    "reject": "Try to register the same coordinate twice or dispatch a missing coordinate. Require an explicit failure and verify that the original choice still works.",
+    "report": "Include the registration keys, the duplicate or missing result and the two reader counts."
+  },
+  "evidence": {
+    "repository": "https://github.com/fjellgrunn/registry",
+    "revision": "fac09df7c3d6397c2e3c8b497de1e243bb613523",
+    "referenceVersion": "5.0.2",
+    "path": "tests/RegistryHub.test.ts",
+    "sha256": "9b6b2738bd33e955ff665b2e1488438a47d8ea94d739b070764506b731aff2b9",
+    "url": "https://github.com/fjellgrunn/registry/blob/fac09df7c3d6397c2e3c8b497de1e243bb613523/tests/RegistryHub.test.ts",
+    "requirements": "Use Node.js 24 and the source lockfile. Run npm test separately for broader coverage. Some full test scripts also run formatting or generate output.",
+    "sourceCommands": [
+      "npm ci",
+      "npx --no-install vitest run tests/RegistryHub.test.ts"
+    ]
+  },
+  "related": [
+    "core",
+    "lib",
+    "graph-api"
+  ],
+  "reading": {
+    "integration": "agent/use.md",
+    "test": "agent/verify.md",
+    "workflow": "agent/SKILL.md",
+    "api": "agent/api.md"
+  },
+  "permissions": {
+    "instructions": "advisory",
+    "externalWrites": false,
+    "productionData": false,
+    "exampleData": "synthetic"
+  }
+}
