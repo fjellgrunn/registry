@@ -1,4 +1,10 @@
+[![Fjell Registry · TypeScript. Find a library by role.](https://raw.githubusercontent.com/fjellgrunn/.github/852d51c72c2be6148576036a765d66b113c54f45/art/registry.jpg)](https://getfjell.com/registry.html?language=typescript)
+
+[Field guide](https://getfjell.com/registry.html?language=typescript) · [Diagram](https://getfjell.com/diagrams.html?language=typescript#flow-registry) · [Connections](https://getfjell.com/architecture.html?language=typescript#part-registry) · [For agents](https://getfjell.com/agents.html)
+
 # Fjell Registry
+
+> Choose a library at runtime. Request the same role in two scopes and verify that each resolves to its own implementation.
 
 A comprehensive dependency injection and service location system for the Fjell ecosystem. The Registry provides a centralized way to register, scope, and retrieve service instances based on type hierarchies and contextual scopes.
 
