@@ -41,11 +41,7 @@ const findScopedInstance = (
   });
 
   if (!matchingInstance) {
-    const availableScopes = scopedInstances.map(si => si.scopes?.join(', ') || '(no scopes)');
-    logger.warning(
-      `No instance found matching scopes: ${requestedScopes.join(', ')}. ` +
-      `Available scopes: ${availableScopes.join(' | ')}`
-    );
+    logger.warning('No instance found matching scopes');
     return null;
   }
 
@@ -99,7 +95,7 @@ export const createRegistry = (type: string, registryHub?: RegistryHub): Registr
     scopes: string[],
     factory: InstanceFactory<S, L1, L2, L3, L4, L5>
   ): Instance<S, L1, L2, L3, L4, L5> => {
-    logger.debug(`Creating and registering instance for key path and scopes`, kta, scopes, `in registry type: ${type}`);
+    logger.debug(`Creating and registering instance for key path and scopes`);
 
     if (!kta || (kta as readonly string[]).length === 0) {
       throw new InvalidKTAError(kta, 'KTA must contain at least one key type');
@@ -119,14 +115,7 @@ export const createRegistry = (type: string, registryHub?: RegistryHub): Registr
 
     // Validate the created instance
     if (!isInstance(instance)) {
-      logger.error('Factory returned invalid instance', {
-        component: 'registry',
-        operation: 'getOrCreateInstance',
-        type,
-        kta,
-        returnedType: typeof instance,
-        suggestion: 'Ensure factory function returns a valid instance with coordinate and registry properties'
-      });
+      logger.error('Factory returned invalid instance');
       throw new Error(
         `Factory did not return a valid instance for: ${kta.join('.')}. ` +
         `Expected instance with coordinate and registry properties, got: ${typeof instance}`
@@ -154,17 +143,10 @@ export const createRegistry = (type: string, registryHub?: RegistryHub): Registr
     const keyPath = [...kta].reverse(); // Work from most specific to least specific
     let currentLevel = instanceTree;
 
-    logger.debug(`Registering instance for key path and scopes`, keyPath, options?.scopes, `in registry type: ${type}`);
+    logger.debug(`Registering instance for key path and scopes`);
 
     if (!isInstance(instance)) {
-      logger.error('Attempting to register invalid instance', {
-        component: 'registry',
-        operation: 'registerInstance',
-        type,
-        kta,
-        providedType: typeof instance,
-        suggestion: 'Ensure you are registering a valid instance with coordinate and registry properties, not a factory or other object'
-      });
+      logger.error('Attempting to register invalid instance');
       throw new Error(
         `Attempting to register a non-instance: ${kta.join('.')}. ` +
         `Expected instance with coordinate and registry properties, got: ${typeof instance}`
@@ -193,14 +175,7 @@ export const createRegistry = (type: string, registryHub?: RegistryHub): Registr
             newScopes.every(s => existingScopes.includes(s));
         });
         if (duplicate) {
-          logger.warning('Duplicate scope registration detected — earlier entry will be shadowed', {
-            component: 'registry',
-            operation: 'registerInternal',
-            type,
-            kta,
-            scopes: newScopes,
-            suggestion: 'Ensure each scope combination is unique per key path to avoid silent shadowing'
-          });
+          logger.warning('Duplicate scope registration detected — lookup returns the first match');
         }
         // Add instance to the leaf node
         currentLevel[keyType].instances.push({
@@ -253,7 +228,7 @@ export const createRegistry = (type: string, registryHub?: RegistryHub): Registr
       const isLeaf = i === keyPath.length - 1;
 
       if (!currentLevel[keyType]) {
-        logger.debug(`Instance not found for key path: ${kta.join('.')}, Missing key: ${keyType}`);
+        logger.debug('Instance not found for key path');
         return null;
       }
 
@@ -262,7 +237,7 @@ export const createRegistry = (type: string, registryHub?: RegistryHub): Registr
         const scopedInstances = currentLevel[keyType].instances;
 
         if (scopedInstances.length === 0) {
-          logger.debug(`No instances registered for key path: ${kta.join('.')}`);
+          logger.debug('No instances registered for key path');
           return null;
         }
 
@@ -274,7 +249,7 @@ export const createRegistry = (type: string, registryHub?: RegistryHub): Registr
       } else {
         // Continue navigation
         if (!currentLevel[keyType].children) {
-          logger.debug(`Instance not found for key path: ${kta.join('.')}, No children for: ${keyType}`);
+          logger.debug('Instance not found for key path');
           return null;
         }
         currentLevel = currentLevel[keyType].children!;

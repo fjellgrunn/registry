@@ -22,7 +22,7 @@ export const createRegistryHub = (): RegistryHub => {
   const registries: RegistryHubData = {};
 
   const createRegistry = (type: string, factory: RegistryFactory): Registry => {
-    logger.debug(`Creating new registry with type: ${type}`);
+    logger.debug('Creating new registry');
 
     if (registries[type]) {
       throw new DuplicateRegistryTypeError(type);
@@ -39,14 +39,14 @@ export const createRegistryHub = (): RegistryHub => {
 
     // Register the created registry
     registries[type] = registry;
-    logger.debug(`Successfully created and registered new registry with type: ${type}`);
+    logger.debug('Successfully created and registered a registry');
 
     return registry;
   };
 
   const registerRegistry = (registry: Registry): void => {
     const type = registry.type;
-    logger.debug(`Registering registry with type: ${type}`);
+    logger.debug('Registering registry');
 
     if (registries[type]) {
       throw new DuplicateRegistryTypeError(type);
@@ -67,7 +67,7 @@ export const createRegistryHub = (): RegistryHub => {
       registry.registryHub = hub;
     }
 
-    logger.debug(`Successfully registered registry with type: ${type}`);
+    logger.debug('Successfully registered registry');
   };
 
   const get = <
@@ -82,7 +82,7 @@ export const createRegistryHub = (): RegistryHub => {
       kta: AllItemTypeArrays<S, L1, L2, L3, L4, L5>,
       options?: { scopes?: string[]; client?: ClientIdentifier },
     ): Instance<S, L1, L2, L3, L4, L5> | null => {
-    logger.debug(`Looking up instance for type: ${type}, kta: ${kta.join('.')}, scopes: ${options?.scopes?.join(',') || 'none'}`);
+    logger.debug('Looking up instance');
 
     const registry = registries[type];
     if (!registry) {
@@ -104,7 +104,7 @@ export const createRegistryHub = (): RegistryHub => {
   const unregisterRegistry = (type: string): boolean => {
     if (registries[type]) {
       delete registries[type];
-      logger.debug(`Unregistered registry under type: ${type}`);
+      logger.debug('Unregistered registry');
       return true;
     }
     return false;
@@ -125,7 +125,7 @@ export const createRegistryHub = (): RegistryHub => {
       });
     }
 
-    logger.debug(`Retrieved ${allCoordinates.length} total coordinates from ${Object.keys(registries).length} registries`);
+    logger.debug('Retrieved registry coordinates');
     return allCoordinates;
   };
 
