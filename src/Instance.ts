@@ -47,7 +47,7 @@ export const createInstance = <
   registry: Registry,
   coordinate: Coordinate<S, L1, L2, L3, L4, L5>,
 ): Instance<S, L1, L2, L3, L4, L5> => {
-  logger.debug("createInstance", { coordinate, registry });
+  logger.debug("createInstance");
   return { coordinate, registry };
 }
 
